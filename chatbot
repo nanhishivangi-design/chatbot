@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Pathak Dental Care - AI Dental Receptionist Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased h-screen flex flex-col items-center justify-center p-0 sm:p-4 selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Main Focused Chatbot Container -->
+    <main class="w-full max-w-2xl h-full sm:h-[92vh] bg-white sm:rounded-3xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden">
+        
+        <!-- Top Header -->
+        <header class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white px-4 sm:px-6 py-4 flex items-center justify-between shrink-0 shadow-sm">
+            <div class="flex items-center space-x-3.5">
+                <div class="relative">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-md border border-white/25 shadow-inner">
+                        <i class="fa-solid fa-tooth text-xl text-white"></i>
+                    </div>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 border-2 border-teal-700 rounded-full"></span>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Dr. Pathak Dental Care</h1>
+                    <p class="text-xs text-teal-100 flex items-center gap-1.5 mt-0.5">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span>AI Dental Receptionist • English / हिंदी / Hinglish</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-1.5">
+                <button onclick="toggleModal('db-modal', true)" title="View Appointments Log" class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl transition text-xs font-medium flex items-center gap-1.5 text-white border border-white/20">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span class="hidden sm:inline">Bookings</span>
+                    <span id="booking-count-badge" class="bg-white text-teal-800 text-[10px] font-bold px-1.5 py-0.2 rounded-full">2</span>
+                </button>
+                <button onclick="toggleModal('embed-modal', true)" title="Get Website Embed Code" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition text-xs text-teal-50 hover:text-white" aria-label="Embed Code">
+                    <i class="fa-solid fa-code"></i>
+                </button>
+                <button onclick="resetChat()" title="Start New Chat" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition text-xs text-teal-50 hover:text-white" aria-label="Reset Chat">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Clinic Info & Privacy Strip -->
+        <div class="bg-teal-50/90 border-b border-teal-100 px-4 sm:px-6 py-2 text-[11px] sm:text-xs text-teal-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <span class="flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-teal-600"></i>
+                <span>Alpha 2, Greater Noida • Dr. Sumit Pathak</span>
+            </span>
+            <a href="tel:+918802909796" class="font-semibold text-teal-700 hover:text-teal-950 flex items-center gap-1">
+                <i class="fa-solid fa-phone text-[10px]"></i> +91 88029 09796
+            </a>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="chat-messages" class="flex-1 px-4 sm:px-6 py-5 overflow-y-auto chat-scroll space-y-4 bg-slate-50/60">
+            <!-- Messages dynamically injected here -->
+        </div>
+
+        <!-- Quick Action Suggestions Bar -->
+        <div id="quick-replies" class="px-4 sm:px-6 py-2.5 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+            <!-- Dynamic quick-reply buttons injected here -->
+        </div>
+
+        <!-- Message Input Form -->
+        <form id="chat-form" onsubmit="handleUserSubmit(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200/80 flex items-center gap-2.5 shrink-0">
+            <input 
+                type="text" 
+                id="user-input" 
+                placeholder="Ask a question or type 1–6 (English, Hindi, Hinglish)..." 
+                autocomplete="off"
+                class="flex-1 bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition"
+            >
+            <button type="submit" id="send-btn" class="bg-teal-600 hover:bg-teal-700 active:scale-95 text-white w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 shadow-md shadow-teal-600/20" aria-label="Send Message">
+                <i class="fa-solid fa-paper-plane text-sm"></i>
+            </button>
+        </form>
+    </main>
+
+    <!-- Live Bookings Database Modal -->
+    <div id="db-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-database text-teal-400"></i>
+                    <div>
+                        <h2 class="font-bold text-sm sm:text-base">Connected Clinic Appointment Calendar (IST)</h2>
+                        <p class="text-[11px] text-slate-400">Live sync of bookings, reschedules, and cancellations</p>
+                    </div>
+                </div>
+                <button onclick="toggleModal('db-modal', false)" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+                            <th class="py-2.5 px-3">ID</th>
+                            <th class="py-2.5 px-3">Patient</th>
+                            <th class="py-2.5 px-3">Mobile</th>
+                            <th class="py-2.5 px-3">Concern</th>
+                            <th class="py-2.5 px-3">Date & Time</th>
+                            <th class="py-2.5 px-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Website Embed Snippet Modal -->
+    <div id="embed-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-teal-700 text-white px-5 py-4 flex items-center justify-between">
+                <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-code"></i> Embed on drpathakdentalcare.in
+                </h2>
+                <button onclick="toggleModal('embed-modal', false)" class="text-teal-100 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-sm text-slate-600">
+                <p>Host this single HTML file and paste the snippet below before the closing <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">&lt;/body&gt;</code> tag of your clinic website:</p>
+                <textarea id="embed-code-box" readonly rows="5" class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-3 rounded-xl focus:outline-none">&lt;iframe src="https://your-hosted-url/chatbot.html" style="position:fixed;bottom:20px;right:20px;width:400px;height:600px;max-width:92vw;border:none;border-radius:24px;box-shadow:0 20px 40px rgba(0,0,0,0.18);z-index:9999;" title="Dr. Pathak Dental Care AI Receptionist"&gt;&lt;/iframe&gt;</textarea>
+                <div class="flex justify-end gap-2">
+                    <button onclick="copyEmbedCode()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Copy Embed Snippet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+        /**
+         * DR. PATHAK DENTAL CARE - STANDALONE AI DENTAL RECEPTIONIST CHATBOT
+         */
+        const apiKey = "";
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        const CLINIC_INFO = {
+            name: "Dr. Pathak Dental Care",
+            doctor: "Dr. Sumit Pathak",
+            address: "Shop No. FF 5, KB Complex, Alpha 2, Greater Noida, Uttar Pradesh, India",
+            phone: "+91 88029 09796",
+            email: "drpathak.dcare@gmail.com",
+            website: "http://www.drpathakdentalcare.in/",
+            mapsLink: "https://maps.google.com/?q=Shop+No.+FF+5,+KB+Complex,+Alpha+2,+Greater+Noida,+Uttar+Pradesh",
+            timezone: "Asia/Kolkata (IST)",
+            timings: {
+                weekdays: "10:00 AM – 2:00 PM & 5:00 PM – 8:30 PM (Monday to Saturday)",
+                sunday: "10:30 AM – 2:00 PM (By Prior Appointment Only — please confirm with clinic management)"
+            }
+        };
+
+        const DENTAL_SERVICES = [
+            {
+                id: "checkup",
+                name: "General Dental Check-up",
+                what: "A comprehensive oral examination of your teeth, gums, and mouth.",
+                why: "Recommended every 6 months to detect cavities, gum issues, or wear early before they cause pain.",
+                procedure: "The dentist visually inspects your teeth and gums, checks your bite, and may recommend a digital X-ray if needed.",
+                consultation: "A dental check-up helps create a personalized preventive care plan tailored to your oral health."
+            },
+            {
+                id: "rct",
+                name: "Root Canal Treatment (RCT)",
+                what: "A procedure to treat infection or damage inside the pulp (nerve) of a tooth.",
+                why: "Recommended when deep decay, a crack, or injury causes tooth infection, helping save your natural tooth.",
+                procedure: "Under local anesthesia, the infected pulp is gently removed, the inside of the tooth is cleaned and disinfected, and it is sealed with a protective filling or crown.",
+                consultation: "An in-person exam and X-ray are essential to confirm if the tooth can be saved with RCT."
+            },
+            {
+                id: "implants",
+                name: "Dental Implants",
+                what: "A biocompatible titanium post placed in the jawbone to act as an artificial tooth root.",
+                why: "Recommended to permanently replace one or more missing teeth without affecting adjacent healthy teeth.",
+                procedure: "The implant is placed into the jawbone under local anesthesia. Once it integrates with the bone, a custom natural-looking crown is attached.",
+                consultation: "A clinical exam and OPG X-ray are required to evaluate bone density and plan implant placement."
+            },
+            {
+                id: "invisalign",
+                name: "Invisalign Treatment",
+                what: "A series of custom-made, clear, removable aligners that gradually straighten teeth.",
+                why: "Recommended for crowded, gapped, or misaligned teeth when patients prefer a nearly invisible, removable alternative to metal braces.",
+                procedure: "Digital scans/impressions are taken to map tooth movement. You wear each set of clear aligners for about 1–2 weeks as your teeth gently shift.",
+                consultation: "A consultation determines your suitability for clear aligners and estimates treatment duration."
+            },
+            {
+                id: "orthodontics",
+                name: "Orthodontic Treatment",
+                what: "Specialized dental care using braces or aligners to correct misaligned teeth and jaw bites.",
+                why: "Recommended to improve smile aesthetics, chewing function, and make teeth easier to clean.",
+                procedure: "Brackets and wires (metal or ceramic) or aligners are fitted and periodically adjusted to guide teeth into proper alignment.",
+                consultation: "An orthodontic evaluation identifies the right appliance and timeline for your specific bite."
+            },
+            {
+                id: "cosmetic",
+                name: "Cosmetic Dentistry",
+                what: "Treatments focused on enhancing the appearance of your teeth, gums, and overall smile.",
+                why: "Recommended for chipped, discolored, uneven, or gapped teeth.",
+                procedure: "Depending on your goals, options include dental bonding, porcelain veneers, smile designing, or gum contouring.",
+                consultation: "A smile consultation ensures cosmetic enhancements look natural and support healthy tooth function."
+            },
+            {
+                id: "laser",
+                name: "Laser Dentistry",
+                what: "Minimally invasive dental procedures performed using focused light energy.",
+                why: "Recommended for gum reshaping, treating gum disease, or soft-tissue procedures with reduced bleeding and faster healing.",
+                procedure: "A specialized dental laser targets specific tissue gently, often minimizing the need for sutures or extensive anesthesia.",
+                consultation: "The dentist will evaluate whether laser-assisted care is suitable for your specific condition."
+            },
+            {
+                id: "whitening",
+                name: "Teeth Whitening",
+                what: "A safe, professional bleaching procedure to lighten stained or discolored teeth.",
+                why: "Recommended when coffee, tea, aging, or lifestyle factors dull your natural tooth shade.",
+                procedure: "A protective barrier is applied to your gums, and a medical-grade whitening gel is applied to the teeth under clinical supervision.",
+                consultation: "A check-up ensures your teeth and gums are healthy and free of untreated cavities before whitening."
+            },
+            {
+                id: "opg",
+                name: "OPG X-ray",
+                what: "An Orthopantomogram (OPG) is a panoramic dental X-ray capturing the entire upper and lower jaws in one image.",
+                why: "Recommended to assess wisdom teeth, jawbone health, implants, orthodontic planning, or hidden dental issues.",
+                procedure: "You stand or sit still for a few seconds while the machine rotates gently around your head—completely painless and quick.",
+                consultation: "A dentist interprets the OPG scan alongside a clinical exam for accurate treatment planning."
+            }
+        ];
+
+        const STANDARD_SLOTS = [
+            "10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM",
+            "05:30 PM", "06:30 PM", "07:30 PM"
+        ];
+
+        const getTomorrowStr = (offsetDays = 1) => {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        };
+
+        let bookingsDB = [
+            {
+                id: "DPD-1042",
+                name: "Rahul Sharma",
+                mobile: "9876543210",
+                patientType: "Existing Patient",
+                reason: "Root Canal Treatment (RCT)",
+                date: getTomorrowStr(1),
+                time: "11:30 AM",
+                status: "CONFIRMED"
+            },
+            {
+                id: "DPD-1043",
+                name: "Priya Verma",
+                mobile: "9123456789",
+                patientType: "New Patient",
+                reason: "Invisalign Consultation",
+                date: getTomorrowStr(1),
+                time: "06:30 PM",
+                status: "CONFIRMED"
+            }
+        ];
+
+        const WELCOME_MESSAGE = `Hello! 👋 Welcome to Dr. Pathak Dental Care.
+
+I'm your virtual dental assistant. I'm here to help you with dental treatments, clinic information and appointment bookings.
+
+How can I help you today?
+1. Book an Appointment
+2. Explore Dental Treatments
+3. Reschedule an Appointment
+4. Cancel an Appointment
+5. Clinic Location & Timings
+6. Talk to Clinic Staff`;
+
+        let chatState = {
+            mode: "IDLE",
+            step: 0,
+            tempData: {},
+            history: []
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3500);
+        }
+
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (id === 'db-modal') renderBookingsTable();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function copyEmbedCode() {
+            const box = document.getElementById('embed-code-box');
+            box.select();
+            document.execCommand('copy');
+            showToast('Website embed code copied to clipboard!');
+        }
+
+        function renderBookingsTable() {
+            const tbody = document.getElementById('bookings-table-body');
+            const badge = document.getElementById('booking-count-badge');
+            const activeCount = bookingsDB.filter(b => b.status === 'CONFIRMED').length;
+            if (badge) badge.textContent = activeCount;
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            bookingsDB.forEach(b => {
+                const statusBadge = b.status === 'CONFIRMED'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">CONFIRMED</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">CANCELLED</span>`;
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-teal-700">${b.id}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-900">${b.name}<div class="text-[10px] text-slate-400">${b.patientType}</div></td>
+                        <td class="py-2.5 px-3 text-slate-600">${b.mobile}</td>
+                        <td class="py-2.5 px-3 text-slate-700">${b.reason}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-800">${formatDisplayDate(b.date)}<div class="text-[11px] text-teal-600">${b.time} IST</div></td>
+                        <td class="py-2.5 px-3">${statusBadge}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function getAvailableSlotsForDate(dateStr) {
+            const selectedDate = new Date(dateStr + "T00:00:00");
+            const isSunday = selectedDate.getDay() === 0;
+            const baseSlots = isSunday ? ["10:30 AM", "11:30 AM", "12:30 PM", "01:30 PM"] : STANDARD_SLOTS;
+            const bookedTimes = bookingsDB
+                .filter(b => b.date === dateStr && b.status === "CONFIRMED")
+                .map(b => b.time);
+            return baseSlots.filter(slot => !bookedTimes.includes(slot));
+        }
+
+        function parseUserDate(input) {
+            const clean = input.trim().toLowerCase();
+            const today = new Date();
+            if (clean === 'today' || clean === 'aaj') {
+                return today.toISOString().split('T')[0];
+            }
+            if (clean === 'tomorrow' || clean === 'kal') {
+                const tmrw = new Date(today);
+                tmrw.setDate(today.getDate() + 1);
+                return tmrw.toISOString().split('T')[0];
+            }
+            const parsed = new Date(input);
+            if (!isNaN(parsed.getTime())) {
+                if (parsed.getFullYear() < 2025) {
+                    parsed.setFullYear(today.getFullYear());
+                }
+                const yyyy = parsed.getFullYear();
+                const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+                const dd = String(parsed.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+            return null;
+        }
+
+        function formatDisplayDate(dateStr) {
+            try {
+                const d = new Date(dateStr + "T00:00:00");
+                return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        function resetChat() {
+            chatState = {
+                mode: "IDLE",
+                step: 0,
+                tempData: {},
+                history: []
+            };
+            document.getElementById('chat-messages').innerHTML = '';
+            appendMessage('bot', WELCOME_MESSAGE);
+            setQuickReplies([
+                { label: "1. Book Appointment", value: "1" },
+                { label: "2. Dental Treatments", value: "2" },
+                { label: "3. Reschedule", value: "3" },
+                { label: "4. Cancel", value: "4" },
+                { label: "5. Location & Timings", value: "5" },
+                { label: "6. Talk to Staff", value: "6" }
+            ]);
+            document.getElementById('user-input').focus();
+        }
+
+        function appendMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start items-end gap-2.5';
+
+            const formattedText = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            if (sender === 'user') {
+                wrapper.innerHTML = `
+                    <div class="bg-teal-600 text-white text-sm rounded-2xl rounded-br-sm px-4 py-3 max-w-[82%] shadow-sm leading-relaxed">
+                        ${formattedText}
+                    </div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 text-xs border border-teal-200 shadow-2xs">
+                        <i class="fa-solid fa-tooth"></i>
+                    </div>
+                    <div class="bg-white text-slate-800 border border-slate-200/90 text-sm rounded-2xl rounded-bl-sm px-4 py-3.5 max-w-[85%] shadow-xs leading-relaxed">
+                        ${formattedText}
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+
+            chatState.history.push({ role: sender === 'user' ? 'user' : 'model', text: text });
+            if (chatState.history.length > 14) chatState.history.shift();
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.id = 'typing-indicator';
+            div.className = 'flex justify-start items-end gap-2.5';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 text-xs">
+                    <i class="fa-solid fa-tooth"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3.5 shadow-xs flex space-x-1.5">
+                    <span class="w-2 h-2 bg-teal-500 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-teal-500 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-teal-500 rounded-full typing-dot"></span>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function setQuickReplies(options) {
+            const bar = document.getElementById('quick-replies');
+            bar.innerHTML = '';
+            if (!options || options.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'whitespace-nowrap text-xs font-medium bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-800 border border-teal-200 px-3.5 py-2 rounded-full transition shrink-0';
+                btn.textContent = opt.label;
+                btn.onclick = () => {
+                    appendMessage('user', opt.label);
+                    processInput(opt.value || opt.label);
+                };
+                bar.appendChild(btn);
+            });
+        }
+
+        function handleUserSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            appendMessage('user', text);
+            processInput(text);
+        }
+
+        function checkEmergency(text) {
+            const lower = text.toLowerCase();
+            const emergencyKeywords = [
+                "difficulty breathing", "can't breathe", "trouble breathing", "saans lene mein",
+                "difficulty swallowing", "can't swallow", "trouble swallowing", "nigalne mein",
+                "uncontrolled bleeding", "heavy bleeding", "bleeding won't stop", "bahut khoon",
+                "facial trauma", "jaw broken", "accident", "severe facial swelling"
+            ];
+            return emergencyKeywords.some(kw => lower.includes(kw));
+        }
+
+        async function processInput(rawText) {
+            const text = rawText.trim();
+            const lower = text.toLowerCase();
+
+            if (checkEmergency(text)) {
+                chatState.mode = "IDLE";
+                appendMessage('bot', `🚨 **URGENT MEDICAL NOTICE:**\n\nFacial swelling with difficulty breathing or swallowing, uncontrolled bleeding, or serious facial trauma requires **immediate emergency medical care**.\n\nPlease visit the nearest hospital emergency department immediately rather than waiting for a routine dental appointment. You can also alert our clinic staff directly at **+91 88029 09796**.`);
+                setQuickReplies([{ label: "Talk to Clinic Staff", value: "6" }]);
+                return;
+            }
+
+            if (chatState.mode !== "IDLE" && (lower === "exit" || lower === "stop" || lower === "main menu" || lower === "menu")) {
+                chatState.mode = "IDLE";
+                chatState.step = 0;
+                chatState.tempData = {};
+                appendMessage('bot', "No problem! I've returned to the main menu. How else can I assist you today?");
+                setQuickReplies([
+                    { label: "1. Book Appointment", value: "1" },
+                    { label: "2. Dental Treatments", value: "2" },
+                    { label: "5. Location & Timings", value: "5" }
+                ]);
+                return;
+            }
+
+            if (chatState.mode === "BOOKING") {
+                handleBookingWorkflow(text);
+                return;
+            }
+            if (chatState.mode === "RESCHEDULING") {
+                handleRescheduleWorkflow(text);
+                return;
+            }
+            if (chatState.mode === "CANCELLING") {
+                handleCancelWorkflow(text);
+                return;
+            }
+
+            if (text === "1" || lower.includes("book appointment") || lower.includes("book an appointment") || lower.includes("appointment book")) {
+                startBookingWorkflow();
+                return;
+            }
+            if (text === "2" || lower.includes("explore dental") || lower === "treatments") {
+                appendMessage('bot', `Here are the dental services available at **Dr. Pathak Dental Care**:\n\n1. General Dental Check-up\n2. Root Canal Treatment (RCT)\n3. Dental Implants\n4. Invisalign Treatment\n5. Orthodontic Treatment\n6. Cosmetic Dentistry\n7. Laser Dentistry\n8. Teeth Whitening\n9. OPG X-ray\n\nWhich treatment would you like me to explain in simple terms?`);
+                setQuickReplies(DENTAL_SERVICES.slice(0, 6).map(s => ({ label: s.name, value: `Explain ${s.name}` })));
+                return;
+            }
+            if (text === "3" || lower.includes("reschedule")) {
+                startRescheduleWorkflow();
+                return;
+            }
+            if (text === "4" || lower.includes("cancel appointment") || lower.includes("cancel an appointment")) {
+                startCancelWorkflow();
+                return;
+            }
+            if (text === "5" || lower.includes("location") || lower.includes("timings") || lower.includes("address") || lower.includes("kahan hai")) {
+                appendMessage('bot', `📍 **Clinic Location & Timings**\n\n**${CLINIC_INFO.name}**\nDoctor: ${CLINIC_INFO.doctor}\nAddress: ${CLINIC_INFO.address}\nGoogle Maps: ${CLINIC_INFO.mapsLink}\n\n🕒 **Operating Hours (IST):**\n• Mon – Sat: ${CLINIC_INFO.timings.weekdays}\n• Sunday: ${CLINIC_INFO.timings.sunday}\n\n*(Note: Please confirm Sunday/holiday availability with our desk at ${CLINIC_INFO.phone}.)*\n\nWould you like to book an appointment?`);
+                setQuickReplies([
+                    { label: "Book an Appointment", value: "1" },
+                    { label: "Talk to Clinic Staff", value: "6" }
+                ]);
+                return;
+            }
+            if (text === "6" || lower.includes("talk to clinic staff") || lower.includes("staff") || lower.includes("human") || lower.includes("call")) {
+                appendMessage('bot', `You can connect directly with our clinic reception team:\n\n📞 **Phone / WhatsApp:** +91 88029 09796\n📧 **Email:** drpathak.dcare@gmail.com\n🌐 **Website:** http://www.drpathakdentalcare.in/\n\nIf you'd like, you can also share your name and mobile number here, and our staff will call you back shortly.`);
+                setQuickReplies([
+                    { label: "Book Appointment Instead", value: "1" },
+                    { label: "Main Menu", value: "menu" }
+                ]);
+                return;
+            }
+
+            await askGeminiReceptionist(text);
+        }
+
+        function startBookingWorkflow() {
+            chatState.mode = "BOOKING";
+            chatState.step = 1;
+            chatState.tempData = {};
+            appendMessage('bot', "Certainly! 😊 I'd be happy to help you schedule an appointment at **Dr. Pathak Dental Care**.\n*(Your details are kept private and used strictly for appointment management.)*\n\n**Step 1:** May I know your **full name**, please?");
+            setQuickReplies([{ label: "Cancel Booking", value: "menu" }]);
+        }
+
+        function handleBookingWorkflow(text) {
+            const step = chatState.step;
+
+            if (step === 1) {
+                if (text.length < 2) {
+                    appendMessage('bot', "Please enter a valid full name so we can register your booking.");
+                    return;
+                }
+                chatState.tempData.name = text;
+                chatState.step = 2;
+                appendMessage('bot', `Thank you, **${text}**! What is your **mobile number** (including country code if outside India, e.g., +91)?`);
+                setQuickReplies([]);
+            }
+            else if (step === 2) {
+                const digits = text.replace(/\D/g, '');
+                if (digits.length < 10) {
+                    appendMessage('bot', "Please enter a valid 10-digit mobile number so we can send your appointment confirmation.");
+                    return;
+                }
+                chatState.tempData.mobile = text;
+                chatState.step = 3;
+                appendMessage('bot', "Are you a **New Patient** or an **Existing Patient** at Dr. Pathak Dental Care?");
+                setQuickReplies([
+                    { label: "New Patient", value: "New Patient" },
+                    { label: "Existing Patient", value: "Existing Patient" }
+                ]);
+            }
+            else if (step === 3) {
+                const isExisting = text.toLowerCase().includes("exist") || text.toLowerCase().includes("purana") || text.toLowerCase().includes("old");
+                chatState.tempData.patientType = isExisting ? "Existing Patient" : "New Patient";
+                chatState.step = 4;
+                appendMessage('bot', "What **dental problem or treatment** do you need help with?\n*(For example: Toothache, Tooth sensitivity, Bleeding gums, Root canal consultation, Dental implants, Teeth whitening, General dental check-up)*");
+                setQuickReplies([
+                    { label: "General Dental Check-up", value: "General Dental Check-up" },
+                    { label: "Toothache", value: "Toothache" },
+                    { label: "Root Canal Consultation", value: "Root Canal Consultation" },
+                    { label: "Teeth Whitening", value: "Teeth Whitening" },
+                    { label: "Dental Implants", value: "Dental Implants" }
+                ]);
+            }
+            else if (step === 4) {
+                chatState.tempData.reason = text;
+                chatState.step = 5;
+                const tmrw = getTomorrowStr(1);
+                const dayAfter = getTomorrowStr(2);
+                appendMessage('bot', `Got it (**${text}**). What is your **preferred appointment date**? (e.g., Tomorrow, or YYYY-MM-DD)`);
+                setQuickReplies([
+                    { label: `Tomorrow (${formatDisplayDate(tmrw)})`, value: tmrw },
+                    { label: `${formatDisplayDate(dayAfter)}`, value: dayAfter }
+                ]);
+            }
+            else if (step === 5) {
+                const parsedDate = parseUserDate(text);
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (!parsedDate || parsedDate < todayStr) {
+                    appendMessage('bot', "Please choose a valid upcoming date (e.g., Tomorrow, or a future date like 2026-12-05).");
+                    return;
+                }
+                chatState.tempData.date = parsedDate;
+                const availableSlots = getAvailableSlotsForDate(parsedDate);
+                if (availableSlots.length === 0) {
+                    appendMessage('bot', `I'm sorry, all slots on **${formatDisplayDate(parsedDate)}** are currently booked. Please select another preferred date.`);
+                    return;
+                }
+                chatState.step = 6;
+                appendMessage('bot', `Here are the available appointment slots for **${formatDisplayDate(parsedDate)}** (IST):\n\nPlease select your **preferred time**:`);
+                setQuickReplies(availableSlots.map(slot => ({ label: slot, value: slot })));
+            }
+            else if (step === 6) {
+                const availableSlots = getAvailableSlotsForDate(chatState.tempData.date);
+                const matchedSlot = availableSlots.find(s => s.toLowerCase() === text.toLowerCase() || s.toLowerCase().includes(text.toLowerCase()));
+                if (!matchedSlot) {
+                    appendMessage('bot', "That slot is not available. Please select one of the available times shown below:");
+                    setQuickReplies(availableSlots.map(slot => ({ label: slot, value: slot })));
+                    return;
+                }
+                chatState.tempData.time = matchedSlot;
+                chatState.step = 7;
+                appendMessage('bot', `Please confirm your appointment details before I finalize the booking:\n\n• **Patient Name:** ${chatState.tempData.name}\n• **Mobile:** ${chatState.tempData.mobile}\n• **Patient Type:** ${chatState.tempData.patientType}\n• **Treatment/Concern:** ${chatState.tempData.reason}\n• **Date:** ${formatDisplayDate(chatState.tempData.date)}\n• **Time:** ${chatState.tempData.time} (IST)\n\nShall I confirm this booking?`);
+                setQuickReplies([
+                    { label: "✅ Yes, Confirm Booking", value: "Confirm" },
+                    { label: "❌ Cancel", value: "menu" }
+                ]);
+            }
+            else if (step === 7) {
+                if (text.toLowerCase().includes("yes") || text.toLowerCase().includes("confirm") || text.toLowerCase().includes("haan")) {
+                    const stillAvailable = getAvailableSlotsForDate(chatState.tempData.date).includes(chatState.tempData.time);
+                    if (!stillAvailable) {
+                        chatState.step = 6;
+                        const newSlots = getAvailableSlotsForDate(chatState.tempData.date);
+                        appendMessage('bot', "Apologies! That slot was just taken. Please pick another available time:");
+                        setQuickReplies(newSlots.map(s => ({ label: s, value: s })));
+                        return;
+                    }
+
+                    const newId = "DPD-" + Math.floor(1044 + Math.random() * 8900);
+                    const record = {
+                        id: newId,
+                        name: chatState.tempData.name,
+                        mobile: chatState.tempData.mobile,
+                        patientType: chatState.tempData.patientType,
+                        reason: chatState.tempData.reason,
+                        date: chatState.tempData.date,
+                        time: chatState.tempData.time,
+                        status: "CONFIRMED"
+                    };
+                    bookingsDB.push(record);
+                    renderBookingsTable();
+
+                    const confirmationMsg = `Your appointment request has been successfully confirmed! 🎉
+
+Clinic: Dr. Pathak Dental Care
+Appointment ID: ${record.id}
+Patient Name: ${record.name}
+Appointment Date: ${formatDisplayDate(record.date)}
+Appointment Time: ${record.time} (IST)
+Treatment/Concern: ${record.reason}
+Contact: +91 88029 09796
+Address: Shop No. FF 5, KB Complex, Alpha 2, Greater Noida.
+
+Thank you for choosing Dr. Pathak Dental Care. We look forward to welcoming you!`;
+
+                    appendMessage('bot', confirmationMsg);
+                    showToast(`Appointment Confirmed (${record.id})`);
+                    chatState.mode = "IDLE";
+                    chatState.step = 0;
+                    chatState.tempData = {};
+                    setQuickReplies([
+                        { label: "Main Menu", value: "menu" },
+                        { label: "Explore Treatments", value: "2" }
+                    ]);
+                } else {
+                    chatState.mode = "IDLE";
+                    appendMessage('bot', "Booking cancelled. Let me know if you'd like to start over or choose a different time!");
+                    setQuickReplies([{ label: "1. Book Appointment", value: "1" }, { label: "Main Menu", value: "menu" }]);
+                }
+            }
+        }
+
+        function startRescheduleWorkflow() {
+            chatState.mode = "RESCHEDULING";
+            chatState.step = 1;
+            chatState.tempData = {};
+            appendMessage('bot', "I can certainly help you reschedule your appointment.\n\nPlease enter your **registered mobile number** (or Appointment ID like `DPD-1042`):");
+            setQuickReplies([{ label: "Back to Menu", value: "menu" }]);
+        }
+
+        function handleRescheduleWorkflow(text) {
+            const step = chatState.step;
+            if (step === 1) {
+                const digits = text.replace(/\D/g, '');
+                const found = bookingsDB.find(b => 
+                    b.status === "CONFIRMED" && 
+                    (b.id.toLowerCase() === text.toLowerCase() || (digits.length >= 10 && b.mobile.replace(/\D/g, '').endsWith(digits.slice(-10))))
+                );
+                if (!found) {
+                    appendMessage('bot', "I couldn't find an active confirmed appointment with those details. Please check your mobile number/Appointment ID or contact our desk at **+91 88029 09796**.");
+                    setQuickReplies([{ label: "Try Again", value: "3" }, { label: "Talk to Staff", value: "6" }]);
+                    chatState.mode = "IDLE";
+                    return;
+                }
+                chatState.tempData.booking = found;
+                chatState.step = 2;
+                appendMessage('bot', `Found your existing appointment:\n• **ID:** ${found.id}\n• **Patient:** ${found.name}\n• **Current Slot:** ${formatDisplayDate(found.date)} at ${found.time}\n\nWhat is your **preferred new date**?`);
+                const tmrw = getTomorrowStr(1);
+                const dayAfter = getTomorrowStr(2);
+                setQuickReplies([
+                    { label: `Tomorrow (${formatDisplayDate(tmrw)})`, value: tmrw },
+                    { label: `${formatDisplayDate(dayAfter)}`, value: dayAfter }
+                ]);
+            }
+            else if (step === 2) {
+                const parsedDate = parseUserDate(text);
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (!parsedDate || parsedDate < todayStr) {
+                    appendMessage('bot', "Please provide a valid upcoming date (e.g., Tomorrow or YYYY-MM-DD).");
+                    return;
+                }
+                const availableSlots = getAvailableSlotsForDate(parsedDate);
+                if (availableSlots.length === 0) {
+                    appendMessage('bot', `Sorry, no slots are available on ${formatDisplayDate(parsedDate)}. Please choose another date.`);
+                    return;
+                }
+                chatState.tempData.newDate = parsedDate;
+                chatState.step = 3;
+                appendMessage('bot', `Available slots on **${formatDisplayDate(parsedDate)}**:\nPlease select your preferred new time:`);
+                setQuickReplies(availableSlots.map(s => ({ label: s, value: s })));
+            }
+            else if (step === 3) {
+                const availableSlots = getAvailableSlotsForDate(chatState.tempData.newDate);
+                const matchedSlot = availableSlots.find(s => s.toLowerCase() === text.toLowerCase() || s.toLowerCase().includes(text.toLowerCase()));
+                if (!matchedSlot) {
+                    appendMessage('bot', "Please select one of the available slots listed below:");
+                    setQuickReplies(availableSlots.map(s => ({ label: s, value: s })));
+                    return;
+                }
+                chatState.tempData.newTime = matchedSlot;
+                chatState.step = 4;
+                appendMessage('bot', `Please confirm rescheduling **${chatState.tempData.booking.id}** to:\n• **New Date:** ${formatDisplayDate(chatState.tempData.newDate)}\n• **New Time:** ${matchedSlot} (IST)\n\nConfirm update?`);
+                setQuickReplies([
+                    { label: "✅ Yes, Update Booking", value: "Confirm" },
+                    { label: "❌ Cancel", value: "menu" }
+                ]);
+            }
+            else if (step === 4) {
+                if (text.toLowerCase().includes("yes") || text.toLowerCase().includes("confirm")) {
+                    const booking = chatState.tempData.booking;
+                    booking.date = chatState.tempData.newDate;
+                    booking.time = chatState.tempData.newTime;
+                    renderBookingsTable();
+
+                    appendMessage('bot', `Your appointment request has been successfully confirmed! 🎉
+
+Clinic: Dr. Pathak Dental Care
+Appointment ID: ${booking.id} (Rescheduled)
+Patient Name: ${booking.name}
+Appointment Date: ${formatDisplayDate(booking.date)}
+Appointment Time: ${booking.time} (IST)
+Treatment/Concern: ${booking.reason}
+Contact: +91 88029 09796
+Address: Shop No. FF 5, KB Complex, Alpha 2, Greater Noida.
+
+Thank you for choosing Dr. Pathak Dental Care. We look forward to welcoming you!`);
+                    showToast(`Reschedule Confirmed (${booking.id})`);
+                    chatState.mode = "IDLE";
+                    setQuickReplies([{ label: "Main Menu", value: "menu" }]);
+                } else {
+                    chatState.mode = "IDLE";
+                    appendMessage('bot', "Rescheduling cancelled. Your original appointment remains unchanged.");
+                    setQuickReplies([{ label: "Main Menu", value: "menu" }]);
+                }
+            }
+        }
+
+        function startCancelWorkflow() {
+            chatState.mode = "CANCELLING";
+            chatState.step = 1;
+            chatState.tempData = {};
+            appendMessage('bot', "I can help you cancel your appointment.\n\nPlease enter your **registered mobile number** or **Appointment ID**:");
+            setQuickReplies([{ label: "Back to Menu", value: "menu" }]);
+        }
+
+        function handleCancelWorkflow(text) {
+            const step = chatState.step;
+            if (step === 1) {
+                const digits = text.replace(/\D/g, '');
+                const found = bookingsDB.find(b => 
+                    b.status === "CONFIRMED" && 
+                    (b.id.toLowerCase() === text.toLowerCase() || (digits.length >= 10 && b.mobile.replace(/\D/g, '').endsWith(digits.slice(-10))))
+                );
+                if (!found) {
+                    appendMessage('bot', "I could not locate an active appointment with those details. If you need assistance, please call our reception at **+91 88029 09796**.");
+                    chatState.mode = "IDLE";
+                    setQuickReplies([{ label: "Talk to Staff", value: "6" }, { label: "Main Menu", value: "menu" }]);
+                    return;
+                }
+                chatState.tempData.booking = found;
+                chatState.step = 2;
+                appendMessage('bot', `I found your appointment:\n• **ID:** ${found.id}\n• **Patient:** ${found.name}\n• **Date & Time:** ${formatDisplayDate(found.date)} at ${found.time}\n\nAre you sure you want to **cancel** this appointment?`);
+                setQuickReplies([
+                    { label: "Yes, Cancel Appointment", value: "Yes" },
+                    { label: "No, Keep It", value: "No" }
+                ]);
+            }
+            else if (step === 2) {
+                if (text.toLowerCase().includes("yes") || text.toLowerCase().includes("confirm") || text.toLowerCase().includes("haan")) {
+                    const booking = chatState.tempData.booking;
+                    booking.status = "CANCELLED";
+                    renderBookingsTable();
+                    appendMessage('bot', `Your appointment (**${booking.id}**) for **${formatDisplayDate(booking.date)} at ${booking.time}** has been cancelled.\n\nIf you wish to rebook anytime in the future, just let me know! For urgent assistance, call **+91 88029 09796**.`);
+                    showToast(`Appointment Cancelled (${booking.id})`);
+                } else {
+                    appendMessage('bot', "Your appointment has **not** been cancelled and remains confirmed. 😊");
+                }
+                chatState.mode = "IDLE";
+                setQuickReplies([{ label: "Main Menu", value: "menu" }]);
+            }
+        }
+
+        async function askGeminiReceptionist(userMessage) {
+            showTypingIndicator();
+            setQuickReplies([]);
+
+            const systemInstruction = `You are the official AI Dental Receptionist and Appointment Scheduling Assistant for Dr. Pathak Dental Care, Greater Noida, India.
+CLINIC INFO:
+- Clinic Name: Dr. Pathak Dental Care
+- Doctor: Dr. Sumit Pathak
+- Address: Shop No. FF 5, KB Complex, Alpha 2, Greater Noida, Uttar Pradesh, India.
+- Contact Number: +91 88029 09796
+- Email: drpathak.dcare@gmail.com
+- Website: http://www.drpathakdentalcare.in/
+- Timezone: Asia/Kolkata (IST)
+
+SERVICES OFFERED:
+1. General Dental Check-up
+2. Root Canal Treatment (RCT)
+3. Dental Implants
+4. Invisalign Treatment
+5. Orthodontic Treatment (Braces)
+6. Cosmetic Dentistry
+7. Laser Dentistry
+8. Teeth Whitening
+9. OPG X-ray
+
+STRICT RULES:
+1. Language: Communicate naturally in English, Hindi, or Hinglish—matching the language used by the patient.
+2. When explaining any treatment, cover: (a) What the treatment is, (b) Why a dentist may recommend it, (c) What happens during the procedure in general terms, and (d) Why a dental consultation is important.
+3. Pricing: Never invent prices. Explain that treatment costs depend on the dentist's clinical examination and treatment plan, and offer to arrange a consultation.
+4. Medical Safety: You are an appointment assistant, NOT a dentist. Never diagnose, never prescribe medicines, never recommend antibiotics or painkillers, and never guarantee outcomes.
+5. Keep responses warm, concise, clear, and polite. End with a helpful offer to book a consultation if relevant.`;
+
+            const contents = chatState.history.map(turn => ({
+                role: turn.role,
+                parts: [{ text: turn.text }]
+            }));
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    removeTypingIndicator();
+                    if (replyText) {
+                        appendMessage('bot', replyText);
+                        setQuickReplies([
+                            { label: "📅 Book Consultation", value: "1" },
+                            { label: "📍 Location & Timings", value: "5" },
+                            { label: "Main Menu", value: "menu" }
+                        ]);
+                        return;
+                    }
+                } catch (err) {
+                    if (attempt < 2) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                    }
+                }
+            }
+
+            removeTypingIndicator();
+            appendMessage('bot', getOfflineFallbackAnswer(userMessage));
+            setQuickReplies([
+                { label: "📅 Book Appointment", value: "1" },
+                { label: "📞 Talk to Staff", value: "6" }
+            ]);
+        }
+
+        function getOfflineFallbackAnswer(query) {
+            const q = query.toLowerCase();
+            if (q.includes("cost") || q.includes("price") || q.includes("paisa") || q.includes("charge") || q.includes("fee")) {
+                return "Treatment costs vary depending on the condition of your teeth and the exact treatment plan required. Dr. Sumit Pathak can provide an accurate estimate after a clinical examination. Would you like me to help you schedule a consultation?";
+            }
+            const matchedService = DENTAL_SERVICES.find(s => q.includes(s.name.toLowerCase()) || q.includes(s.id));
+            if (matchedService) {
+                return `**${matchedService.name}**\n\n• **What it is:** ${matchedService.what}\n• **Why it's recommended:** ${matchedService.why}\n• **During the procedure:** ${matchedService.procedure}\n• **Why consultation matters:** ${matchedService.consultation}\n\nWould you like to book a consultation at Dr. Pathak Dental Care?`;
+            }
+            if (q.includes("dard") || q.includes("pain") || q.includes("toothache")) {
+                return "I'm sorry you're experiencing tooth pain. Because a proper diagnosis requires an in-person exam, I recommend having Dr. Sumit Pathak examine the tooth promptly. Would you like me to help you book an appointment?";
+            }
+            return "Thank you for reaching out to **Dr. Pathak Dental Care**! I can help you book, reschedule, or cancel an appointment, or share details about our treatments and clinic location. How would you like to proceed?";
+        }
+
+        window.onload = function() {
+            renderBookingsTable();
+            resetChat();
+        };
+    </script>
+</body>
+</html>
